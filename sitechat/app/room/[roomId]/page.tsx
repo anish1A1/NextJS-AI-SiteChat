@@ -223,8 +223,9 @@ const Page = () => {
     }, [ttlData, router]);
 
     const copyLink = () => {
-        const url = window.location.href
-        navigator.clipboard.writeText(url)
+        const shareUrl = `${window.location.origin}/join/${roomId}`
+        navigator.clipboard.writeText(shareUrl)
+
         setCopyStatus("Copied")
 
         setTimeout(()=> {
