@@ -26,16 +26,19 @@ const room = new Elysia({prefix: '/room'})
         
         const roomId = nanoid()
 
-        await redis.hset(`meta:${roomId}`, {
+        // Used pipeline for optimization.
+        
+        const pipeline = redis.pipeline();
+        pipeline.hset(`meta:${roomId}`, {
             connected: [],  
             //users who will be connected to chat room, two users.
             createdAt: Date.now(),
-
         })
 
         // auto delete after time expires of the room
-        await redis.expire(`meta:${roomId}`,ROOM_TTL_SECONDS)
+        pipeline.expire(`meta:${roomId}`,ROOM_TTL_SECONDS)
 
+        await pipeline.exec()
         console.log("CREATED A NEW ROOM!")
         return {
             roomId ,
@@ -126,10 +129,11 @@ const message = new Elysia({prefix: '/messages'})
         // add message to history. (add in redis).
         // Then emit/announce an event in the roomId.
 
-        await redis.rpush(`messages:${roomId}`, 
-        {...message, token: auth.token})
+        await Promise.all([
+            redis.rpush(`messages:${roomId}`, { ...message, token: auth.token }),
+            realtime.channel(roomId).emit("chat.message", message),
+            ]);
 
-        await realtime.channel(roomId).emit("chat.message", message)
 
 
         if (text.trim().toLowerCase().startsWith("@ai")){
@@ -172,8 +176,10 @@ const message = new Elysia({prefix: '/messages'})
                     };
 
                     // Save AI message to Redis (no user token needed) & emit to both users
-                    await redis.rpush(`messages:${roomId}`, aiMessage);
-                    await realtime.channel(roomId).emit("chat.message",aiMessage )
+                    await Promise.all([
+                        redis.rpush(`messages:${roomId}`, aiMessage),
+                        realtime.channel(roomId).emit("chat.message",aiMessage )
+                    ])
                 
                 } catch(aiError) {
                     console.error("Gemini AI Error: ", aiError);
@@ -187,8 +193,11 @@ const message = new Elysia({prefix: '/messages'})
                         roomId,
                     };
 
-                    await redis.rpush(`messages:${roomId}`, fallbackMessage);
-                    await realtime.channel(roomId).emit("chat.message", fallbackMessage);
+                    await Promise.all([
+                        redis.rpush(`messages:${roomId}`, fallbackMessage),
+                        realtime.channel(roomId).emit("chat.message", fallbackMessage),
+                    ])
+                   
                 
                 } finally{
                     // Stop the AI typing indicator
@@ -200,23 +209,19 @@ const message = new Elysia({prefix: '/messages'})
             }
         }
 
-
-
-
-
         // check how much time is left
         const timeRemaining = await redis.ttl(`meta:${roomId}`)
-            
         
         // after it expires delete the chat
-        await redis.expire(`messages:${roomId}`, timeRemaining)
-
         // Delete all the history of this room id
-        await redis.expire(`history:${roomId}`, timeRemaining)
-
         // also delete the room.
-        await redis.expire(roomId, timeRemaining)
         
+        await Promise.all([
+            redis.expire(`messages:${roomId}`, timeRemaining),
+            redis.expire(`history:${roomId}`, timeRemaining),
+            redis.expire(roomId, timeRemaining),
+            ]);
+
         return {
             success: true,
             remaining,
