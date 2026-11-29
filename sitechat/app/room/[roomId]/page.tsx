@@ -367,65 +367,71 @@ const Page = () => {
             </button>
         </header>
         
+{/* All the messages will be shown here. */}
+<div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4 sitechat-scrollbar">
+    {messages?.messages.length === 0 && (
+        <div className="flex min-h-full flex-col items-center justify-center py-2">
+            <div className="w-full max-w-md space-y-3 sm:space-y-4">
+                
+                {/* 1. Invite Link Card */}
+                <div className="border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5 rounded-lg text-center space-y-2.5 sm:space-y-3">
+                    <div className="inline-flex items-center gap-1.5 text-zinc-400 text-[11px] sm:text-xs uppercase tracking-wider font-semibold">
+                        <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
+                        Room Ready • Waiting for Peer
+                    </div>
+                    <p className="text-zinc-500 text-xs leading-relaxed">
+                        Share this private link to invite one person. All messages self-destruct when the timer hits zero.
+                    </p>
 
-        {/* All the messages will be shown here. */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 sitechat-scrollbar">
-            {messages?.messages.length === 0 && (
-                <div className="flex flex-col items-center justify-center h-full px-4">
-                    <div className="w-full max-w-md border border-zinc-800 bg-zinc-900/40 p-5 rounded-lg text-center space-y-3">
-                        <p className="text-zinc-400 text-xs uppercase tracking-wider font-semibold">
-                            Room Ready • Waiting for Peer
-                        </p>
-                        <p className="text-zinc-500 text-xs">
-                            Share this private link to invite one person. All messages self-destruct when the timer hits zero.
-                        </p>
-
-                        {/* Invite Link Box */}
-                        <div className="flex items-center gap-2 bg-zinc-950 border border-zinc-800 p-2 rounded">
-                            <span className="text-xs text-zinc-400 font-mono truncate flex-1 select-all">
-                                {typeof window !== "undefined" ? window.location.href : `/room/${roomId}`}
-                            </span>
-                            <button
-                                onClick={copyLink}
-                                className="text-xs bg-green-600 hover:bg-green-500 text-white font-bold px-3 py-1.5 rounded transition-colors shrink-0 cursor-pointer"
-                            >
-                                {copyStatus === "Copied" ? "COPIED!" : "COPY LINK"}
-                            </button>
-                        </div>
+                    {/* Invite Link Box (Points to /join/[roomId]!) */}
+                    <div className="flex items-center gap-2 bg-zinc-950 border border-zinc-800 p-1.5 sm:p-2 rounded">
+                        <span className="text-[11px] sm:text-xs text-zinc-400 font-mono truncate flex-1 select-all pl-1">
+                            {typeof window !== "undefined"
+                                ? `${window.location.origin}/join/${roomId}`
+                                : `/join/${roomId}`}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={copyLink}
+                            className="text-[11px] sm:text-xs bg-green-600 hover:bg-green-500 active:scale-[0.98] text-white font-bold px-3 py-2 sm:py-1.5 rounded transition-all shrink-0 cursor-pointer"
+                        >
+                            {copyStatus === "Copied" ? "COPIED!" : "COPY LINK"}
+                        </button>
                     </div>
                 </div>
-            )}
 
-{/* Empty Room Hint Banner so users & recruiters immediately discover @ai */}
-{messages?.messages.length === 0 && (
-    <div className="my-auto mx-auto max-w-md border border-zinc-800 bg-zinc-900/40 p-5 text-center space-y-3">
-        <p className="text-xs uppercase tracking-wider text-zinc-400">
-            Ephemeral Room Active • Shared AI Enabled
-        </p>
-        <p className="text-xs text-zinc-500">
-            Messages self-destruct when the timer ends. Start any message with{" "}
-            <span className="text-purple-400 font-semibold">@ai</span> to ask Gemini together.
-        </p>
-        <div className="flex flex-wrap justify-center gap-2 pt-1">
-            {[
-                "@ai Give us an icebreaker question",
-                "@ai Explain how this ephemeral chat works",
-            ].map((sample) => (
-                <button
-                    key={sample}
-                    type="button"
-                    onClick={() => {
-                        setInput(sample);
-                        inputRef.current?.focus();
-                    }}
-                    className="text-[11px] border border-purple-500/30 bg-purple-950/20 text-purple-300 px-2.5 py-1 hover:bg-purple-900/30 transition cursor-pointer"
-                >
-                    ✨ {sample}
-                </button>
-            ))}
+                {/* 2. Shared AI Hint Card */}
+                <div className="border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5 rounded-lg text-center space-y-2.5 sm:space-y-3">
+                    <p className="text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-zinc-400">
+                        Ephemeral Room Active • Shared AI Enabled
+                    </p>
+                    <p className="text-zinc-500 text-xs leading-relaxed">
+                        Start any message with{" "}
+                        <span className="text-purple-400 font-semibold">@ai</span> to ask Gemini together.
+                    </p>
+                    <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-2 pt-1">
+                        {[
+                            "@ai Give us an icebreaker question",
+                            "@ai Explain how this ephemeral chat works",
+                        ].map((sample) => (
+                            <button
+                                key={sample}
+                                type="button"
+                                onClick={() => {
+                                    setInput(sample);
+                                    inputRef.current?.focus();
+                                }}
+                                className="w-full sm:w-auto text-[11px] border border-purple-500/30 bg-purple-950/20 text-purple-300 px-3 py-2 sm:py-1.5 rounded hover:bg-purple-900/30 active:scale-[0.99] transition cursor-pointer text-center"
+                            >
+                                ✨ {sample}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+            </div>
         </div>
-    </div>
-)}
+    )}
 
 {/* all the messages shown here */}
 {messages?.messages.map((msg) => {

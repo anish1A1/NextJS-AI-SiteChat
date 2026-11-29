@@ -3,25 +3,17 @@
 import { useState, Suspense } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { client } from "@/lib/client";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useUsername } from "@/hooks/useUsername";
 
 function LobbyContent() {
   const { username } = useUsername();
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   const [roomInput, setRoomInput] = useState("");
   const [isJoining, setIsJoining] = useState(false);
 
-  // Catch error redirects from proxy.ts (?error=room-not-found or ?error=room-full)
-  const errorParam = searchParams.get("error");
-  const errorMessage =
-    errorParam === "room-full"
-      ? "That room is already at maximum capacity (2/2 users)."
-      : errorParam === "room-not-found"
-      ? "Room not found or its 10-minute timer has already expired."
-      : null;
+  
 
   // 1. Create a new room
   const { mutate: createRoom, isPending: isCreating } = useMutation({
@@ -44,7 +36,7 @@ function LobbyContent() {
     setIsJoining(true);
 
     // Extract Room ID if the user pasted a full URL like http://localhost:3000/room/abc123
-    const urlMatch = trimmed.match(/\/room\/([^/?#]+)/);
+    const urlMatch = trimmed.match(/\/join\/([^/?#]+)/);
     const targetRoomId = urlMatch ? urlMatch[1] : trimmed;
 
     router.push(`/room/${targetRoomId}`);
@@ -68,18 +60,7 @@ function LobbyContent() {
         </div>
 
         {/* Redirect Error Alert (if kicked back from proxy.ts) */}
-        {errorMessage && (
-          <div className="border border-red-500/40 bg-red-950/30 text-red-300 px-4 py-3 rounded-lg text-xs font-mono flex items-center justify-between">
-            <span>! {errorMessage}</span>
-            <button
-              onClick={() => router.replace("/")}
-              className="text-red-400 hover:text-red-200 underline ml-3 cursor-pointer"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
-
+        
         {/* Main Card */}
         <div className="border border-zinc-800 bg-zinc-900/60 p-6 backdrop-blur-md rounded-xl shadow-2xl space-y-6">
           {/* Identity Box */}
