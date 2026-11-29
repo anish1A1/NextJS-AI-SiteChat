@@ -4,7 +4,7 @@ import { redis } from "./redis";
 export const senderRateLimit = new Ratelimit({
     redis,
 
-    limiter: Ratelimit.slidingWindow(15, "1 m"),
+    limiter: Ratelimit.slidingWindow(10, "1 m"),
 
     prefix: "sitechat:ratelimit:sender",
 

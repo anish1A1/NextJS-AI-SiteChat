@@ -323,49 +323,99 @@ const Page = () => {
 
     return (
     <main className="flex flex-col h-screen max-h-screen overflow-hidden">
-        <header className="border-b border-zinc-800 p-4 flex items-center justify-between bg-zinc-900/30 ">
+        <header className="sticky top-0 z-20 border-b border-zinc-800/90 bg-zinc-950/85 backdrop-blur-md px-3 py-3 sm:px-5 sm:py-3.5">
+  <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 sm:gap-4">
+    
+    {/* LEFT: Larger Custom SiteChat SVG Logo + Room Pill */}
+    <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+      {/* Custom Brand Logo Mark */}
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-emerald-500/30 bg-linear-to-br from-emerald-500/20 to-zinc-900 text-emerald-400 shadow-sm">
+          {/* Custom Encrypted Chat Bubble + Spark SVG */}
+          <svg
+            className="h-4 w-4 sm:h-5 sm:w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            <path d="M12 8v4" />
+            <path d="M12 16h.01" />
+          </svg>
+        </div>
 
-            <div className="flex items-center gap-4">
+        {/* Brand Wordmark (Visible on sm+ screens, larger on desktop) */}
+        <span className="hidden sm:inline font-mono text-base lg:text-lg font-bold tracking-tight text-zinc-100">
+          site<span className="text-emerald-400">chat</span>
+        </span>
+      </div>
 
-                <div className="flex flex-col">
+      <span className="hidden sm:inline text-zinc-800">/</span>
 
-                    <span className="text-sm text-zinc-500 uppercase">
-                        Room ID
-                    </span>
-                    <div className="flex items-center gap-2">
-                        <span className="font-bold text-green-500 max-w-27.5 sm:max-w-none truncate">{roomId}</span>
+      {/* Compact Room ID + Copy Pill */}
+      <div className="flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/70 px-2.5 py-1.5 min-w-0">
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+        <span className="font-mono text-xs sm:text-[13px] text-zinc-300 truncate max-w-19.5 xs:max-w-[110px] sm:max-w-40 md:max-w-52.5">
+          {roomId}
+        </span>
+        <button
+          type="button"
+          onClick={copyLink}
+          className="ml-1 rounded bg-zinc-800 hover:bg-zinc-700 px-2 py-0.5 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-emerald-400 transition-colors cursor-pointer shrink-0"
+        >
+          {copyStatus === "Copied" ? "COPIED" : "INVITE"}
+        </button>
+      </div>
+    </div>
 
-                        <button onClick={copyLink} 
-                        className="text-[10px] bg-zinc-800 hover:bg-zinc-700 px-2 py-0.5 rounded text-zinc-200 transition-colors cursor-pointer shrink-0">  {copyStatus}
-                        </button>
-                    </div>
+    {/* RIGHT: Self-Destruct Countdown Pill + Destroy Action */}
+    <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+      {/* Timer Pill */}
+      <div
+        className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-xs sm:text-[13px] font-bold transition-colors ${
+          timeRemaining !== null && timeRemaining < 60
+            ? "border-red-500/30 bg-red-950/30 text-red-400 animate-pulse"
+            : "border-zinc-800 bg-zinc-900/70 text-amber-400"
+        }`}
+        title="Time remaining before automatic room wipe"
+      >
+        <span className="text-[11px] sm:text-xs">⏱</span>
+        <span>
+          {typeof timeRemaining === "number"
+            ? formatTimeRemaing(timeRemaining)
+            : "--:--"}
+        </span>
+      </div>
 
-                </div>
-                    <div className="h-8 w-px bg-zinc-800 "/>
+      {/* Destroy Button (Icon on mobile, full label on desktop) */}
+      <button
+        type="button"
+        onClick={() => destroyRoom()}
+        className="group flex items-center gap-1.5 rounded-lg border border-red-500/25 bg-red-950/20 hover:bg-red-600 hover:border-red-500 px-2.5 sm:px-3.5 py-1.5 font-mono text-xs font-bold text-red-400 hover:text-white transition-all cursor-pointer disabled:opacity-50"
+      >
+        <svg
+          className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 transition-transform group-hover:scale-110"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3 6h18" />
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+        </svg>
+        <span className="hidden md:inline">DESTROY</span>
+      </button>
+    </div>
 
-                    <div className="flex flex-col">
-                        <span className="text-sm text-zinc-500 uppercase">
-                            Self-Destruct
-                        </span>
-                        <span className={`text-sm font-bold flex items-center gap-2 ${timeRemaining !== null && timeRemaining < 60 ?
-                            "text-red-500"
-                            :"text-amber-500"
-                        }`}>
-                            {typeof timeRemaining === 'number' ? formatTimeRemaing(timeRemaining) : "--:--"}
-                        </span>
-                    </div>
-            </div>
-            
-            {/* bUTTON TO DESTROY the room */}
-            <button
-            onClick={() => destroyRoom()}
-            className="text-sm bg-zinc-800 hover:bg-red-600 placeholder-zinc-300 px-3 py-1.5 rounded text-zinc-400 hover:text-white font-bold transition-all group flex items-center gap-2 disabled:opacity-50">
-                <span className="group-hover:animate-pulse ">
-                ⚰️
-                </span>
-                DESTROY NOW
-            </button>
-        </header>
+  </div>
+</header>
+
         
 {/* All the messages will be shown here. */}
 <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4 sitechat-scrollbar">
@@ -374,14 +424,16 @@ const Page = () => {
             <div className="w-full max-w-md space-y-3 sm:space-y-4">
                 
                 {/* 1. Invite Link Card */}
-                <div className="border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5 rounded-lg text-center space-y-2.5 sm:space-y-3">
-                    <div className="inline-flex items-center gap-1.5 text-zinc-400 text-[11px] sm:text-xs uppercase tracking-wider font-semibold">
-                        <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-                        Room Ready • Waiting for Peer
-                    </div>
-                    <p className="text-zinc-500 text-xs leading-relaxed">
-                        Share this private link to invite one person. All messages self-destruct when the timer hits zero.
-                    </p>
+                <div className="border border-zinc-700 bg-zinc-900/40 p-4 sm:p-5 rounded-lg text-center space-y-2.5 sm:space-y-3">
+                    <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs uppercase tracking-wider font-semibold">
+  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+  <span className="text-emerald-400">Room Ready</span>
+  <span className="text-zinc-600">•</span>
+  <span className="text-amber-400">Waiting for Peer</span>
+</div>
+<p className="text-zinc-400 text-xs leading-relaxed">
+  Share this private link to invite one person. All messages self-destruct when the timer hits zero.
+</p>
 
                     {/* Invite Link Box (Points to /join/[roomId]!) */}
                     <div className="flex items-center gap-2 bg-zinc-950 border border-zinc-800 p-1.5 sm:p-2 rounded">
@@ -401,10 +453,13 @@ const Page = () => {
                 </div>
 
                 {/* 2. Shared AI Hint Card */}
-                <div className="border border-zinc-800 bg-zinc-900/40 p-4 sm:p-5 rounded-lg text-center space-y-2.5 sm:space-y-3">
-                    <p className="text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-zinc-400">
-                        Ephemeral Room Active • Shared AI Enabled
+                <div className="border border-zinc-700 bg-zinc-900/40 p-4 sm:p-5 rounded-lg text-center space-y-2.5 sm:space-y-3">
+                    <p className="text-[11px] sm:text-xs uppercase tracking-wider font-semibold">
+                    <span className="text-emerald-400">Ephemeral Room Active</span>
+                    <span className="text-zinc-600 mx-1.5">•</span>
+                    <span className="text-purple-400">Shared AI Enabled</span>
                     </p>
+
                     <p className="text-zinc-500 text-xs leading-relaxed">
                         Start any message with{" "}
                         <span className="text-purple-400 font-semibold">@ai</span> to ask Gemini together.
@@ -532,66 +587,73 @@ const Page = () => {
 
 <div ref={messageEndRef} />
 </div>
+{/* Chat Input Footer */}
+<div className="border-t border-zinc-800/90 bg-zinc-950/85 backdrop-blur-md p-3 sm:p-4">
+  <div className="mx-auto flex max-w-5xl items-center gap-2 sm:gap-3">
+    <div className="relative flex-1 flex items-center">
+      {/* Terminal Prompt Indicator */}
+      <span
+        className={`absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm font-bold animate-pulse ${
+          isAiPrompt ? "text-purple-400" : "text-emerald-400"
+        }`}
+      >
+        &gt;
+      </span>
 
-<div className="p-4 border-t border-zinc-800 bg-zinc-900/30">
-    <div className="flex gap-3">
-        <div className="flex-1 relative group flex items-center">
-            <span
-                className={`absolute left-3.5 top-1/2 -translate-y-1/2 animate-pulse ${
-                    isAiPrompt ? "text-purple-400" : "text-gray-500"
-                }`}
-            >
-                {">"}
-            </span>
+      {/* Quick @ai toggle button inside the input */}
+      <button
+        type="button"
+        onClick={toggleAiPrefix}
+        title="Toggle @ai assistant prompt"
+        className={`absolute left-7 top-1/2 -translate-y-1/2 rounded-md px-2 py-0.5 font-mono text-[11px] font-bold border transition-all cursor-pointer ${
+          isAiPrompt
+            ? "bg-purple-500/20 border-purple-500/60 text-purple-300 shadow-sm shadow-purple-950/50"
+            : "bg-zinc-900 border-zinc-700/80 text-zinc-400 hover:text-purple-300 hover:border-purple-500/50"
+        }`}
+      >
+        @ai
+      </button>
 
-            {/* Quick @ai toggle button inside the input */}
-            <button
-                type="button"
-                onClick={toggleAiPrefix}
-                title="Toggle @ai assistant prompt"
-                className={`absolute left-7 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[11px] font-bold border transition cursor-pointer ${
-                    isAiPrompt
-                        ? "bg-purple-600/30 border-purple-500 text-purple-300"
-                        : "bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-purple-400 hover:border-purple-500/50"
-                }`}
-            >
-                @ai
-            </button>
-
-            <input
-                ref={inputRef}
-                type="text"
-                autoFocus
-                className={`w-full bg-black border focus:outline-none transition-colors text-zinc-100 placeholder:text-zinc-600 py-3 pl-18 pr-4 text-sm ${
-                    isAiPrompt
-                        ? "border-purple-500/60 focus:border-purple-400"
-                        : "border-zinc-800 focus:border-zinc-700"
-                }`}
-                value={inputVal}
-                onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                        handleSendMessage();
-                    }
-                }}
-                placeholder="Type message or click @ai to ask Gemini..."
-                onChange={(e) => handleTyping(e.target.value)}
-            />
-        </div>
-
-        <button
-            onClick={() => {
-                handleSendMessage();
-            }}
-            disabled={!inputVal.trim() || isPending}
-            className={`px-6 text-sm font-bold transition-all disabled:cursor-not-allowed cursor-pointer ${
-                isAiPrompt
-                    ? "bg-purple-600 text-white hover:bg-purple-500"
-                    : "bg-zinc-800 text-zinc-400 hover:text-zinc-200"
-            }`}
-        >
-            {isAiPrompt ? "ASK AI" : "SEND"}
-        </button>
+      <input
+        ref={inputRef}
+        type="text"
+        autoFocus
+        className={`w-full min-h-11.5 rounded-xl bg-zinc-900/70 border focus:outline-none transition-all font-mono text-zinc-100 placeholder:text-zinc-600 py-2.5 pl-19 pr-3.5 text-sm ${
+          isAiPrompt
+            ? "border-purple-500/60 focus:border-purple-400 bg-purple-950/10"
+            : "border-zinc-800 focus:border-emerald-500/50"
+        }`}
+        value={inputVal}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            handleSendMessage();
+          }
+        }}
+        placeholder={
+          isAiPrompt
+            ? "Ask Gemini AI anything about this chat..."
+            : "Message or tap @ai..."
+        }
+        onChange={(e) => handleTyping(e.target.value)}
+      />
     </div>
+
+    {/* Send / Ask AI Action Button */}
+    <button
+      type="button"
+      onClick={() => handleSendMessage()}
+      disabled={!inputVal.trim() || isPending}
+      className={`min-h-11.5 rounded-xl px-4 sm:px-6 font-mono text-xs sm:text-sm font-bold tracking-wide transition-all shrink-0 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
+        isAiPrompt
+          ? "bg-purple-600 text-white hover:bg-purple-500 shadow-lg shadow-purple-950/40"
+          : inputVal.trim()
+          ? "bg-emerald-600 text-white hover:bg-emerald-500 shadow-lg shadow-emerald-950/40"
+          : "bg-zinc-900 border border-zinc-800 text-zinc-500"
+      }`}
+    >
+      {isAiPrompt ? "ASK AI" : "SEND"}
+    </button>
+  </div>
 </div>
 
     </main>
