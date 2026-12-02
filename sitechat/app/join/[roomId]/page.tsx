@@ -60,7 +60,20 @@ export default function JoinRoomPage({params} : JoinRoomProps){
           <button
             onClick={handleJoin}
             disabled={!username || isJoining}
-            className="w-full min-h-12 bg-zinc-100 text-black p-3 text-sm font-bold hover:bg-zinc-200 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed rounded"
+            className="
+              w-full min-h-12
+              bg-linear-to-r from-blue-600 via-violet-600 to-purple-600
+              text-white font-bold text-sm
+              rounded-lg
+              shadow-lg shadow-violet-500/20
+              hover:shadow-violet-500/40
+              hover:brightness-110
+              hover:scale-[1.02]
+              active:scale-[0.98]
+              transition-all duration-300
+              cursor-pointer
+              disabled:opacity-50 disabled:cursor-not-allowed
+            "
           >
             {isJoining ? "ENTERING ROOM..." : "JOIN SECURE ROOM"}
           </button>

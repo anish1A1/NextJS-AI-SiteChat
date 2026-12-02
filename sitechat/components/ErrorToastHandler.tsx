@@ -11,7 +11,7 @@ const ERROR_MESSAGES: Record<string, { title: string; description: string }> = {
   },
   "room-not-found": {
     title: "Room Expired or Missing",
-    description: "The secure space you are trying to access does not exist.",
+    description: "The secure space you are trying to access does not exists or expired.",
   },
 };
 

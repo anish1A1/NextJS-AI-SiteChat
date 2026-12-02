@@ -42,6 +42,18 @@ const Page = () => {
     // Read receipt states
     const [otherUserReadAt, setOtherUserReadAt] = useState<number>(0);
 
+    //toast success message
+    const hasShownJoinToast = useRef(false);
+
+    useEffect(() => {
+        if (hasShownJoinToast.current) return;
+        hasShownJoinToast.current = true;
+
+        toast.success("Connected to secure room", {
+        description: "Messages will self-destruct after timer ends",
+        });
+    }, []);
+
 
     // For Post: Sending Message
     const {mutate: sendMessage, isPending } = useMutation({
@@ -320,6 +332,7 @@ const Page = () => {
         }
         inputRef.current?.focus();
     };
+
 
     return (
     <main className="flex flex-col h-screen max-h-screen overflow-hidden">

@@ -1,56 +1,49 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, Suspense,  useTransition } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { client } from "@/lib/client";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useUsername } from "@/hooks/useUsername";
-
+import { toast } from "sonner";
 function LobbyContent() {
   const { username } = useUsername();
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   const [roomInput, setRoomInput] = useState("");
-  const [isJoining, setIsJoining] = useState(false);
+  const [isJoining, startJoinTransition] = useTransition();
 
-  // Redirect error alerts from proxy.ts or room destruction
-  const errorParam = searchParams.get("error");
-  const isDestroyed = searchParams.get("destroyed") === "true";
-
-  const errorMessage = isDestroyed
-    ? "Room destroyed. All messages have been permanently wiped."
-    : errorParam === "room-full"
-    ? "Room is full (maximum 2 participants allowed)."
-    : errorParam === "room-not-found"
-    ? "Room not found or its 10-minute timer has expired."
-    : null;
 
   // 1. Create a new room
   const { mutate: createRoom, isPending: isCreating } = useMutation({
-    mutationFn: async () => {
+  mutationFn: async () => {
       const res = await client.api.room.create.post();
       if (res.status === 200 && res.data?.roomId) {
-        router.push(`/room/${res.data.roomId}`);
-      } else {
-        throw new Error("Failed to create room");
+        return res.data.roomId;
       }
+      throw new Error("Failed to create room");
+    },
+    onSuccess: (roomId) => {
+      router.push(`/room/${roomId}`);
+    },
+    onError: () => {
+      toast.error("Failed to create room. Please try again.");
     },
   });
 
- // 2. Join an existing room (handles both raw Room ID and full URL)
+
+  // 2. Join an existing room (handles raw Room ID, /join/ URL, or /room/ URL)
   const handleJoinRoom = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = roomInput.trim();
     if (!trimmed) return;
 
-    setIsJoining(true);
-
-    // Extract Room ID if the user pasted a full URL like http://localhost:3000/room/abc123
-    const urlMatch = trimmed.match(/\/join\/([^/?#]+)/);
+    const urlMatch = trimmed.match(/\/(?:join|room)\/([^/?#]+)/);
     const targetRoomId = urlMatch ? urlMatch[1] : trimmed;
 
-    router.push(`/room/${targetRoomId}`);
+    startJoinTransition(() => {
+      router.push(`/room/${targetRoomId}`);
+    });
   };
 
   return (
@@ -92,13 +85,6 @@ function LobbyContent() {
             in real time, and wipe every trace automatically when done.
           </p>
         </div>
-
-        {/* Redirect Error Alert (if kicked back from proxy.ts) */}
-        {errorMessage && (
-          <div className="rounded-lg border border-red-500/30 bg-red-950/30 px-4 py-3 text-xs font-mono text-red-300 text-center">
-            {errorMessage}
-          </div>
-        )}
 
         {/* Main Card */}
         <div className="border border-zinc-800 bg-zinc-900/60 p-5 sm:p-6 backdrop-blur-md rounded-xl shadow-2xl space-y-6">
@@ -175,7 +161,7 @@ function LobbyContent() {
             <span>
               Built by{" "}
               <a
-                href="https://anishjaiswal-portfolio.vercel.app/"
+                href="https://vercel.app"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-zinc-300 hover:text-emerald-400 underline underline-offset-4 transition-colors"
@@ -185,7 +171,7 @@ function LobbyContent() {
             </span>
             <span className="text-zinc-700">•</span>
             <a
-              href="https://github.com/anish1A1"
+              href="https://github.com"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-emerald-400 transition-colors"
@@ -194,7 +180,7 @@ function LobbyContent() {
             </a>
             <span className="text-zinc-700">•</span>
             <a
-              href="https://www.linkedin.com/in/anish-jaiswal-se/"
+              href="https://linkedin.com"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-emerald-400 transition-colors"
