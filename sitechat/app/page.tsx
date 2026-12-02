@@ -161,7 +161,7 @@ function LobbyContent() {
             <span>
               Built by{" "}
               <a
-                href="https://vercel.app"
+                href="https://anishjaiswal-portfolio.vercel.app/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-zinc-300 hover:text-emerald-400 underline underline-offset-4 transition-colors"
@@ -171,7 +171,7 @@ function LobbyContent() {
             </span>
             <span className="text-zinc-700">•</span>
             <a
-              href="https://github.com"
+              href="https://github.com/anish1A1"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-emerald-400 transition-colors"
@@ -180,7 +180,7 @@ function LobbyContent() {
             </a>
             <span className="text-zinc-700">•</span>
             <a
-              href="https://linkedin.com"
+              href="https://www.linkedin.com/in/anish-jaiswal-se/"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-emerald-400 transition-colors"
