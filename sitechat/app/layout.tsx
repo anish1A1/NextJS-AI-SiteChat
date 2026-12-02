@@ -5,6 +5,8 @@ import { Providers } from "@/components/providers";
 import { Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import ErrorToastHandler from "@/components/ErrorToastHandler";
+import { Analytics } from "@vercel/analytics/next";
+
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
@@ -36,6 +38,7 @@ export default function RootLayout({
               <ErrorToastHandler />
             </Suspense>
           </Providers>
+          <Analytics />
       </body>
     </html>
   );

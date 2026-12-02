@@ -91,3 +91,9 @@ npm install @upstash/ratelimit
 Used Gemini
 
 npm install @google/genai
+
+
+also added 
+npm install @vercel/analytics
+
+for views of my website
