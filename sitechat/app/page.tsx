@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense,  useTransition } from "react";
+import { useState, Suspense,  useTransition, useEffect} from "react";
 import { useMutation } from "@tanstack/react-query";
 import { client } from "@/lib/client";
 import { useRouter } from "next/navigation";
@@ -13,21 +13,41 @@ function LobbyContent() {
   const [roomInput, setRoomInput] = useState("");
   const [isJoining, startJoinTransition] = useTransition();
 
+  //1. This preloads the chat room's React/TanStack Query code on mobile while the user reads the home page, making the transition after createRoom finish much faster with zero backend cost.
+  useEffect(() => {
+    router.prefetch("/room/warmup");
+  }, [router]);
 
+  //1. When sitechat-ai.vercel.app hasn't been visited for a few minutes, Vercel spins down the /api/room/create serverless function (and Upstash's free tier wakes up its HTTP connection). On a mobile cellular/Wi-Fi connection, that first POST request can take 5–10+ seconds or occasionally drop on the first handshake.
+
+  //Never let createRoom hang forever if a mobile connection drops during a cold start—abort after 8 seconds and let the user tap retry cleanly:
+  
   // 1. Create a new room
   const { mutate: createRoom, isPending: isCreating } = useMutation({
   mutationFn: async () => {
-      const res = await client.api.room.create.post();
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000)
+
+    try {
+      const res = await client.api.room.create.post(undefined, {
+        fetch: {signal: controller.signal},
+      });
+      
       if (res.status === 200 && res.data?.roomId) {
         return res.data.roomId;
       }
       throw new Error("Failed to create room");
+    } finally{
+      clearTimeout(timeoutId);
+      }
     },
     onSuccess: (roomId) => {
       router.push(`/room/${roomId}`);
     },
-    onError: () => {
-      toast.error("Failed to create room. Please try again.");
+    onError: (err) => {
+      toast.error(err?.name === "AbortError"
+        ? "Server is waking up—please tap Create Room again."
+        : "Failed to initialize room. Please try again.");
     },
   });
 
